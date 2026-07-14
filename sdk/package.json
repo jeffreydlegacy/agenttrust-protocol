@@ -1,0 +1,32 @@
+{
+  "name": "@agenttrust/sdk",
+  "version": "0.1.0",
+  "description": "TypeScript SDK for AgentTrust Protocol — on-chain reputation, wallets, and escrow for the agent economy",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test dist/test/",
+    "dev": "tsc --watch"
+  },
+  "keywords": [
+    "agent",
+    "ai",
+    "reputation",
+    "wallet",
+    "escrow",
+    "base",
+    "evm",
+    "blockchain",
+    "trust"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "@types/node": "^22.0.0"
+  }
+}

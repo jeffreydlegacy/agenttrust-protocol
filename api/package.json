@@ -1,0 +1,14 @@
+{
+  "name": "@agenttrust/api",
+  "version": "0.1.0",
+  "description": "REST API server for AgentTrust Protocol — read-only endpoints for reputation, escrow, and channels",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "dependencies": {
+    "viem": "^2.21.0"
+  },
+  "license": "MIT"
+}

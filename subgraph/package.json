@@ -1,0 +1,12 @@
+[package]
+name = "agenttrust-protocol"
+version = "0.1.0"
+description = "AgentTrust Protocol — On-chain reputation, wallets, and escrow for the agent economy"
+
+[dependencies]
+graph-ts = "^0.35.0"
+
+[sources]
+ReputationRegistry = "src/ReputationRegistry"
+EscrowSettlement = "src/EscrowSettlement"
+PaymentChannel = "src/PaymentChannel"

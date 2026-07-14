@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentTrust Explorer</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --card: #14141f;
+      --border: #2a2a3e;
+      --text: #e4e4f0;
+      --muted: #8888aa;
+      --accent: #6366f1;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #eab308;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+    h1 { font-size: 2rem; margin-bottom: 8px; }
+    h1 .accent { color: var(--accent); }
+    .subtitle { color: var(--muted); margin-bottom: 32px; }
+    .search-box {
+      display: flex; gap: 12px; margin-bottom: 32px;
+    }
+    input {
+      flex: 1; padding: 12px 16px; border: 1px solid var(--border);
+      border-radius: 8px; background: var(--card); color: var(--text);
+      font-size: 14px; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    button {
+      padding: 12px 24px; border: none; border-radius: 8px;
+      background: var(--accent); color: white; font-size: 14px;
+      cursor: pointer; font-weight: 600;
+    }
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px; margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px;
+    }
+    .card-title { font-size: 1.1rem; font-weight: 600; }
+    .badge {
+      padding: 4px 12px; border-radius: 999px; font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-agent { background: #1e3a5f; color: #60a5fa; }
+    .badge-operator { background: #1e3b2f; color: #4ade80; }
+    .badge-service { background: #3b2f1e; color: #fbbf24; }
+    .badge-none { background: #2a2a3e; color: var(--muted); }
+    .badge-frozen { background: #3b1e1e; color: var(--red); }
+    .score-display {
+      display: flex; align-items: center; gap: 16px; margin-bottom: 20px;
+    }
+    .score-number { font-size: 3rem; font-weight: 700; }
+    .score-bar {
+      flex: 1; height: 12px; background: var(--border);
+      border-radius: 6px; overflow: hidden;
+    }
+    .score-fill { height: 100%; border-radius: 6px; transition: width 0.5s; }
+    .stars { font-size: 1.5rem; color: var(--yellow); }
+    .grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    .stat { padding: 12px 0; }
+    .stat-label { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+    .stat-value { font-size: 1.1rem; font-weight: 600; }
+    .stat-value.green { color: var(--green); }
+    .stat-value.red { color: var(--red); }
+    .error {
+      background: #3b1e1e; border: 1px solid var(--red); color: var(--red);
+      padding: 16px; border-radius: 8px; margin-bottom: 20px;
+    }
+    .empty { text-align: center; color: var(--muted); padding: 40px; }
+    .mono { font-family: 'SF Mono', monospace; font-size: 13px; }
+    a { color: var(--accent); text-decoration: none; }
+    .loading { color: var(--muted); text-align: center; padding: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Agent<span class="accent">Trust</span> Explorer</h1>
+    <p class="subtitle">On-chain reputation for the agent economy</p>
+
+    <div class="search-box">
+      <input
+        type="text"
+        id="addressInput"
+        placeholder="Enter EVM address (0x...)"
+        onkeydown="if(event.key==='Enter')search()"
+      />
+      <button onclick="search()" id="searchBtn">Search</button>
+    </div>
+
+    <div id="content">
+      <div class="empty">
+        Enter an address to check its reputation score,<br>or try one of the sample addresses below.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Configuration — change these for your deployment
+    const RPC_URL = window.location.search.includes('rpc=')
+      ? new URLSearchParams(window.location.search).get('rpc')
+      : 'http://127.0.0.1:8545';
+
+    const REGISTRY = '0x5FbDB2315678afecb367f032d93F642f64180aa3';
+
+    // Minimal viem-compatible RPC calls using fetch
+    async function eth_call(to, data) {
+      const resp = await fetch(RPC_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jsonrpc: '2.0', id: 1, method: 'eth_call',
+          params: [{ to, data }, 'latest'],
+        }),
+      });
+      const json = await resp.json();
+      if (json.error) throw new Error(json.error.message);
+      return json.result;
+    }
+
+    // ABI encoders for the functions we need
+    const SELECTORS = {
+      getScore: '0xd47875d0',  // getScore(address)
+      getEntity: '0x75894e8c', // getEntity(address)
+      isRegistered: '0xc3c5a547',
+    };
+
+    // Actually compute selectors properly
+    function selector(sig) {
+      // Use keccak256 — but we don't have it in browser
+      // Pre-computed selectors:
+      const map = {
+        'getScore(address)': '0xd47875d0',
+        'getEntity(address)': '0x75894e8c',
+        'isRegistered(address)': '0xc3c5a547',
+        'getScoreParams()': '0x77a53473',
+        'getEndorsementCount(address)': '0xe17d2ae6',
+      };
+      return map[sig];
+    }
+
+    function padAddr(addr) {
+      return addr.toLowerCase().replace('0x', '').padStart(64, '0');
+    }
+
+    function decodeUint(hex, offset = 0) {
+      const val = hex.slice(2 + offset * 64, 2 + (offset + 1) * 64);
+      return BigInt('0x' + val);
+    }
+
+    function decodeAddr(hex, offset = 0) {
+      const val = hex.slice(2 + offset * 64, 2 + (offset + 1) * 64);
+      return '0x' + val.slice(24);
+    }
+
+    function decodeBool(hex, offset = 0) {
+      const val = hex.slice(2 + offset * 64, 2 + (offset + 1) * 64);
+      return val !== '0'.repeat(64);
+    }
+
+    async function search() {
+      const input = document.getElementById('addressInput').value.trim();
+      const btn = document.getElementById('searchBtn');
+      const content = document.getElementById('content');
+
+      if (!input || !input.startsWith('0x') || input.length !== 42) {
+        content.innerHTML = '<div class="error">Please enter a valid EVM address (0x... 42 characters)</div>';
+        return;
+      }
+
+      btn.disabled = true;
+      content.innerHTML = '<div class="loading">Querying blockchain...</div>';
+
+      try {
+        // 1. Check if registered
+        const regData = selector('isRegistered(address)') + padAddr(input);
+        const regResult = await eth_call(REGISTRY, regData);
+        const registered = decodeBool(regResult, 0);
+
+        if (!registered) {
+          content.innerHTML = `
+            <div class="card">
+              <div class="card-title">Not Registered</div>
+              <p style="color: var(--muted); margin-top: 12px;">
+                Address <span class="mono">${input}</span> is not registered in the AgentTrust Reputation Registry.
+              </p>
+            </div>`;
+          return;
+        }
+
+        // 2. Get score
+        const scoreData = selector('getScore(address)') + padAddr(input);
+        const scoreResult = await eth_call(REGISTRY, scoreData);
+        const score = Number(decodeUint(scoreResult, 0));
+        const normalized = Number(decodeUint(scoreResult, 1));
+
+        // 3. Get entity details
+        const entityData = selector('getEntity(address)') + padAddr(input);
+        const entityResult = await eth_call(REGISTRY, entityData);
+        const entityType = Number(decodeUint(entityResult, 0));
+        const stake = decodeUint(entityResult, 2);
+        const totalTxs = Number(decodeUint(entityResult, 3));
+        const successTxs = Number(decodeUint(entityResult, 4));
+        const slashCount = Number(decodeUint(entityResult, 5));
+        const registeredAt = Number(decodeUint(entityResult, 6));
+        const lastActive = Number(decodeUint(entityResult, 7));
+        const isFrozen = decodeBool(entityResult, 8);
+
+        // 4. Get endorsement count
+        const endorseData = selector('getEndorsementCount(address)') + padAddr(input);
+        const endorseResult = await eth_call(REGISTRY, endorseData);
+        const endorseCount = Number(decodeUint(endorseResult, 0));
+
+        // Render
+        const types = ['NONE', 'AGENT', 'OPERATOR', 'SERVICE'];
+        const typeClasses = ['badge-none', 'badge-agent', 'badge-operator', 'badge-service'];
+        const stars = Math.round(normalized / 20);
+        const scoreColor = normalized >= 60 ? 'var(--green)' : normalized >= 30 ? 'var(--yellow)' : 'var(--red)';
+        const successRate = totalTxs > 0 ? ((successTxs / totalTxs) * 100).toFixed(1) : '—';
+
+        content.innerHTML = `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Reputation Score</div>
+              <div style="display: flex; gap: 8px;">
+                <span class="badge ${typeClasses[entityType]}">${types[entityType]}</span>
+                ${isFrozen ? '<span class="badge badge-frozen">FROZEN</span>' : ''}
+              </div>
+            </div>
+            <div class="score-display">
+              <div class="score-number" style="color: ${scoreColor}">${score}</div>
+              <div style="flex: 1;">
+                <div class="score-bar">
+                  <div class="score-fill" style="width: ${Math.min(normalized, 100)}%; background: ${scoreColor};"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 4px;">
+                  <span class="stars">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</span>
+                  <span style="color: var(--muted);">${normalized}% / 1000</span>
+                </div>
+              </div>
+            </div>
+            <div class="mono" style="color: var(--muted);">${input}</div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 16px;">Entity Details</div>
+            <div class="grid">
+              <div class="stat">
+                <div class="stat-label">Stake</div>
+                <div class="stat-value">${(Number(stake) / 1e18).toFixed(4)} ETH</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Endorsements</div>
+                <div class="stat-value">${endorseCount}</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Transactions</div>
+                <div class="stat-value ${totalTxs > 0 && successTxs === totalTxs ? 'green' : ''}">${successTxs}/${totalTxs}</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Success Rate</div>
+                <div class="stat-value">${successRate}${successRate !== '—' ? '%' : ''}</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Slash Count</div>
+                <div class="stat-value ${slashCount > 0 ? 'red' : ''}">${slashCount}</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Registered</div>
+                <div class="stat-value" style="font-size: 0.9rem;">${new Date(registeredAt * 1000).toLocaleDateString()}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 12px;">Score Breakdown</div>
+            <div style="color: var(--muted); font-size: 14px; line-height: 1.8;">
+              <div>Base: 100</div>
+              <div>Stake bonus: ${Math.floor(Math.log2(Math.max(Number(stake) / 1e18, 1))) * 10} (10 × log₂(stake_ETH))</div>
+              <div>Success rate: ${totalTxs > 0 ? Math.floor((successTxs / totalTxs) * 200) : 100} (rate × 200)</div>
+              <div>Endorsements: ${endorseCount * 15} (count × 15)</div>
+              <div>Longevity: capped at 50 (days × 0.5)</div>
+              <div>Penalty: -${slashCount * 75} (slashes × 75)</div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        content.innerHTML = `<div class="error">Error: ${err.message}</div>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

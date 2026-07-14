@@ -1,0 +1,77 @@
+type Entity @entity {
+  id: Bytes!
+  entityType: Int!
+  typeName: String!
+  metadataHash: Bytes!
+  stake: BigInt!
+  totalTransactions: BigInt!
+  successfulTxs: BigInt!
+  slashCount: BigInt!
+  registeredAt: BigInt!
+  lastActiveAt: BigInt!
+  isFrozen: Boolean!
+  endorsementCount: BigInt!
+  score: BigInt!
+  normalizedScore: BigInt!
+  endorsementsGiven: [Endorsement!]! @derivedFrom(field: "endorser")
+  endorsementsReceived: [Endorsement!]! @derivedFrom(field: "target")
+  escrowsAsPayer: [Escrow!]! @derivedFrom(field: "payer")
+  escrowsAsPayee: [Escrow!]! @derivedFrom(field: "payee")
+  channelsAsPayer: [Channel!]! @derivedFrom(field: "payer")
+  channelsAsPayee: [Channel!]! @derivedFrom(field: "payee")
+}
+
+type Endorsement @entity {
+  id: Bytes!
+  endorser: Entity!
+  target: Entity!
+  stakeLocked: BigInt!
+  timestamp: BigInt!
+}
+
+type Escrow @entity {
+  id: Bytes!
+  escrowId: BigInt!
+  state: Int!
+  stateName: String!
+  payer: Entity!
+  payee: Entity!
+  token: Bytes!
+  amount: BigInt!
+  protocolFee: BigInt!
+  serviceHash: Bytes!
+  resultHash: Bytes!
+  createdAt: BigInt!
+  deadline: BigInt!
+  gracePeriod: BigInt!
+}
+
+type Channel @entity {
+  id: Bytes!
+  channelId: BigInt!
+  state: Int!
+  stateName: String!
+  payer: Entity!
+  payee: Entity!
+  token: Bytes!
+  amountPerRequest: BigInt!
+  totalDeposited: BigInt!
+  totalSpent: BigInt!
+  requestCount: BigInt!
+  openedAt: BigInt!
+  closesAt: BigInt!
+  challengePeriod: BigInt!
+  protocolFeeBps: BigInt!
+}
+
+type ProtocolStats @entity {
+  id: Bytes!
+  totalEntities: BigInt!
+  totalAgents: BigInt!
+  totalOperators: BigInt!
+  totalServices: BigInt!
+  totalEscrows: BigInt!
+  totalChannels: BigInt!
+  totalVolumeEth: BigInt!
+  totalFeesCollectedEth: BigInt!
+}

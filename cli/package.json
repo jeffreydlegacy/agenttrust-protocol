@@ -1,0 +1,13 @@
+{
+  "name": "@agenttrust/cli",
+  "version": "0.1.0",
+  "description": "CLI for AgentTrust Protocol — on-chain reputation and escrow",
+  "type": "module",
+  "bin": {
+    "agenttrust": "index.js"
+  },
+  "dependencies": {
+    "viem": "^2.21.0"
+  },
+  "license": "MIT"
+}
