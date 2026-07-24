@@ -34,9 +34,9 @@ const channelAbi = JSON.parse(readFileSync(join(__dirname, "src/abis/PaymentChan
 
 // ============ Config ============
 const RPC = "http://127.0.0.1:8545";
-const REGISTRY = "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0";
-const ESCROW = "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9";
-const CHANNEL = "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9";
+const REGISTRY = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+const ESCROW = "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512";
+const CHANNEL = "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0";
 
 // Anvil accounts
 const DEPLOYER_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
@@ -121,6 +121,9 @@ async function main() {
   ], parseEther("0.1"));
   console.log(`   ✓ Channel opened`);
 
+  // Wait for the transaction to be mined
+  await sleep(2000);
+
   const channelCount = await read("getChannelCount", CHANNEL, channelAbi, []);
   const channelId = channelCount;
   console.log(`   Channel ID: ${channelId}`);
@@ -131,20 +134,14 @@ async function main() {
   console.log(`   Total spent: 0.05 ETH (50 requests)`);
 
   // Agent signs the payment state off-chain
-  // Contract: messageHash = keccak256(abi.encodePacked(uint256, uint256))
-  //           ethSignedHash = keccak256("\x19Ethereum Signed Message:\n32" ++ messageHash)
-  //           signer = ecrecover(ethSignedHash, v, r, s)
-  // Use viem's sign to sign the pre-computed ethSignedHash directly
-  // Encode: keccak256(abi.encodePacked(channelId, totalSpent)) = keccak256(uint256 ++ uint256)
-  const channelBytes = BigInt(channelId).toString(16).padStart(64, "0");
-  const spentBytes = BigInt(totalSpent).toString(16).padStart(64, "0");
-  const packed = `0x${channelBytes}${spentBytes}`;
+  // Contract now uses correct EIP-191: keccak256("\x19Ethereum Signed Message:\n32" ++ messageHash)
+  // viem's signMessage({ raw: messageHash }) does exactly this — it hashes the message with EIP-191 prefix
+  const channelHex = BigInt(channelId).toString(16).padStart(64, "0");
+  const spentHex = BigInt(totalSpent).toString(16).padStart(64, "0");
+  const packed = `0x${channelHex}${spentHex}`;
   const messageHash = keccak256(packed);
-  // EIP-191: keccak256("\x19Ethereum Signed Message:\n32" ++ messageHash)
-  const eip191Prefix = "1945746865726575656d205369676e6564204d6573736167653a0a3332";
-  const ethSignedHash = keccak256(`0x${eip191Prefix}${messageHash.slice(2)}`);
-  // Sign the ethSignedHash directly
-  const signature = await agent.account.sign({ hash: ethSignedHash });
+  // signMessage with { raw: hash } signs keccak256(EIP191_PREFIX ++ hash) — matches contract
+  const signature = await agent.account.signMessage({ message: { raw: messageHash } });
   const sig = signature.slice(2);
   const r = `0x${sig.slice(0, 64)}`;
   const s = `0x${sig.slice(64, 128)}`;
@@ -188,6 +185,9 @@ async function main() {
   ], parseEther("0.005"));
   console.log(`   ✓ Escrow opened (0.005 ETH)`);
 
+  // Wait for the transaction to be mined
+  await sleep(2000);
+
   const escrowCount = await read("getEscrowCount", ESCROW, escrowAbi, []);
   const escrowId = escrowCount;
   console.log(`   Escrow ID: ${escrowId}`);
@@ -197,10 +197,14 @@ async function main() {
   await send(provider, ESCROW, escrowAbi, "deliverService", [escrowId, keccak256(toBytes("result-42"))]);
   console.log(`   ✓ Service delivered`);
 
+  await sleep(2000);
+
   // Agent confirms
   console.log("\n11. Agent confirms delivery...");
   await send(agent, ESCROW, escrowAbi, "confirmDelivery", [escrowId]);
   console.log(`   ✓ Delivery confirmed — funds released!`);
+
+  await sleep(2000);
 
   // Check escrow state
   const escrow = await read("getEscrow", ESCROW, escrowAbi, [escrowId]);

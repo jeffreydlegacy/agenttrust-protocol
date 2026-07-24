@@ -51,7 +51,8 @@ contract PaymentChannel is IPaymentChannel {
     mapping(uint256 => Channel) private channels;
 
     // ============ Constants ============
-    bytes32 private constant EIP191_PREFIX = keccak256("\x19Ethereum Signed Message:\n32");
+    // EIP-191 prefix as raw bytes (not pre-hashed)
+    bytes private constant EIP191_PREFIX = "\x19Ethereum Signed Message:\n32";
 
     // ============ Modifiers ============
     modifier onlyOwner() {
@@ -181,7 +182,6 @@ contract PaymentChannel is IPaymentChannel {
         if (signer != ch.payer) revert InvalidSignature();
 
         // Update state
-        uint256 oldSpent = ch.totalSpent;
         ch.totalSpent = newTotalSpent;
         ch.lastPaymentAt = uint64(block.timestamp);
 

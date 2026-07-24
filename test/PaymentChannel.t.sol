@@ -425,7 +425,7 @@ contract PaymentChannelTest is Test {
     ) internal pure returns (uint8 v, bytes32 r, bytes32 s) {
         bytes32 messageHash = keccak256(abi.encodePacked(channelId, totalSpent));
         bytes32 ethSignedHash = keccak256(abi.encodePacked(
-            keccak256("\x19Ethereum Signed Message:\n32"),
+            "\x19Ethereum Signed Message:\n32",
             messageHash
         ));
         (v, r, s) = vm.sign(privateKey, ethSignedHash);
