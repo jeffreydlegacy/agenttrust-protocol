@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgentTrust Protocol — On-Chain Trust for the Agent Economy</title>
+  <meta name="description" content="Open-source on-chain reputation, wallets, and escrow for autonomous AI agents. Built on Base L2.">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0a0a0f;
+      --bg2: #12121c;
+      --card: #14141f;
+      --border: #2a2a3e;
+      --text: #e4e4f0;
+      --muted: #8888aa;
+      --accent: #6366f1;
+      --accent2: #818cf8;
+      --green: #22c55e;
+      --purple: #a855f7;
+      --cyan: #06b6d4;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,15,0.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; max-width: 1000px; margin: 0 auto; }
+    .logo { font-size: 1.2rem; font-weight: 700; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 24px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+
+    /* Hero */
+    .hero { text-align: center; padding: 80px 24px 60px; }
+    .hero h1 { font-size: 3rem; font-weight: 800; line-height: 1.1; margin-bottom: 20px; }
+    .hero h1 .gradient { background: linear-gradient(135deg, var(--accent), var(--purple), var(--cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { font-size: 1.25rem; color: var(--muted); max-width: 600px; margin: 0 auto 32px; }
+    .cta-group { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .btn { padding: 14px 32px; border-radius: 10px; font-size: 1rem; font-weight: 600; text-decoration: none; transition: transform 0.15s, opacity 0.2s; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-secondary { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+
+    /* Stats bar */
+    .stats { display: flex; justify-content: center; gap: 48px; padding: 32px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .stat { text-align: center; }
+    .stat-num { font-size: 2rem; font-weight: 800; }
+    .stat-label { color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+
+    /* Sections */
+    section { padding: 64px 0; }
+    section h2 { font-size: 2rem; font-weight: 700; margin-bottom: 12px; }
+    section .subtitle { color: var(--muted); margin-bottom: 40px; font-size: 1.1rem; }
+
+    /* Layers */
+    .layers { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .layer { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; transition: border-color 0.2s; }
+    .layer:hover { border-color: var(--accent); }
+    .layer-icon { font-size: 1.5rem; margin-bottom: 12px; }
+    .layer h3 { font-size: 1.2rem; margin-bottom: 8px; }
+    .layer p { color: var(--muted); font-size: 0.95rem; }
+    .layer .tech { color: var(--accent2); font-size: 0.85rem; margin-top: 12px; font-family: monospace; }
+
+    /* Tools */
+    .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .tool { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; text-align: center; transition: transform 0.15s; }
+    .tool:hover { transform: translateY(-3px); }
+    .tool .emoji { font-size: 2rem; }
+    .tool h3 { font-size: 1rem; margin: 12px 0 4px; }
+    .tool p { color: var(--muted); font-size: 0.85rem; }
+
+    /* Code */
+    .code-block { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; overflow-x: auto; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.85rem; line-height: 1.5; }
+    .code-block .comment { color: var(--muted); }
+    .code-block .keyword { color: var(--purple); }
+    .code-block .string { color: var(--green); }
+    .code-block .func { color: var(--cyan); }
+
+    /* Flow */
+    .flow { display: flex; flex-direction: column; gap: 12px; }
+    .flow-step { display: flex; gap: 16px; align-items: flex-start; }
+    .flow-num { background: var(--accent); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; flex-shrink: 0; }
+    .flow-text { padding-top: 2px; }
+    .flow-text strong { display: block; margin-bottom: 2px; }
+    .flow-text span { color: var(--muted); font-size: 0.9rem; }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--border); padding: 32px 0; text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent2); text-decoration: none; }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2rem; }
+      .layers, .tools { grid-template-columns: 1fr; }
+      .stats { gap: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo">Agent<span>Trust</span></div>
+    <div class="nav-links">
+      <a href="https://github.com/jeffreydlegacy/agenttrust-protocol">GitHub</a>
+      <a href="#layers">Architecture</a>
+      <a href="#tools">Tools</a>
+      <a href="#flow">How It Works</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <h1>On-chain trust for the <span class="gradient">agent economy</span></h1>
+  <p>Open-source reputation, policy-governed wallets, streaming micropayments, and escrow for autonomous AI agents. Built on Base L2.</p>
+  <div class="cta-group">
+    <a href="https://github.com/jeffreydlegacy/agenttrust-protocol" class="btn btn-primary">View on GitHub →</a>
+    <a href="#flow" class="btn btn-secondary">How It Works</a>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats">
+  <div class="stat"><div class="stat-num">86</div><div class="stat-label">Tests Passing</div></div>
+  <div class="stat"><div class="stat-num">4</div><div class="stat-label">Smart Contracts</div></div>
+  <div class="stat"><div class="stat-num">9</div><div class="stat-label">Deliverables</div></div>
+  <div class="stat"><div class="stat-num">24</div><div class="stat-label">MCP Tools</div></div>
+</div>
+
+<!-- Architecture -->
+<section id="layers" class="container">
+  <h2>Four-Layer Architecture</h2>
+  <p class="subtitle">Each layer works standalone but composes with the others.</p>
+  <div class="layers">
+    <div class="layer">
+      <div class="layer-icon">🛡️</div>
+      <h3>Layer 1 — Reputation Registry</h3>
+      <p>On-chain reputation scores for agents, operators, and services. Stake-weighted with endorsements, transaction history, longevity, and slashing.</p>
+      <div class="tech">ReputationRegistry.sol · 27 tests</div>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">🔐</div>
+      <h3>Layer 2 — Agent Wallet</h3>
+      <p>Policy-governed smart contract wallet. Spend limits, service whitelists, reputation gating, and emergency freeze — all operator-controlled.</p>
+      <div class="tech">AgentWallet.sol · 16 tests</div>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">⚡</div>
+      <h3>Layer 3 — Payment Channels</h3>
+      <p>Streaming micropayments for per-request transactions. Off-chain signed state with on-chain settlement. Challenge period prevents fraud.</p>
+      <div class="tech">PaymentChannel.sol · 27 tests · 0.1% fee</div>
+    </div>
+    <div class="layer">
+      <div class="layer-icon">📋</div>
+      <h3>Layer 4 — Escrow Settlement</h3>
+      <p>One-shot escrow for agent-to-service transactions. Open → deliver → confirm. Auto-claim, refunds, and dispute resolution built in.</p>
+      <div class="tech">EscrowSettlement.sol · 16 tests · 0.5% fee</div>
+    </div>
+  </div>
+</section>
+
+<!-- Tools -->
+<section id="tools" class="container">
+  <h2>Built for Developers</h2>
+  <p class="subtitle">Everything you need to integrate AgentTrust into your agent stack.</p>
+  <div class="tools">
+    <div class="tool">
+      <div class="emoji">📘</div>
+      <h3>TypeScript SDK</h3>
+      <p>viem-based, full type safety</p>
+    </div>
+    <div class="tool">
+      <div class="emoji">🐍</div>
+      <h3>Python SDK</h3>
+      <p>web3.py, for LangChain/CrewAI</p>
+    </div>
+    <div class="tool">
+      <div class="emoji">🔌</div>
+      <h3>MCP Server</h3>
+      <p>24 tools for Claude & Cursor</p>
+    </div>
+    <div class="tool">
+      <div class="emoji">💻</div>
+      <h3>CLI</h3>
+      <p>23 commands, zero dependencies</p>
+    </div>
+    <div class="tool">
+      <div class="emoji">🌐</div>
+      <h3>REST API</h3>
+      <p>16 read-only endpoints</p>
+    </div>
+    <div class="tool">
+      <div class="emoji">🔍</div>
+      <h3>Explorer</h3>
+      <p>Search any address, see scores</p>
+    </div>
+    <div class="tool">
+      <div class="emoji">📊</div>
+      <h3>Subgraph</h3>
+      <p>The Graph indexing, 23 events</p>
+    </div>
+    <div class="tool">
+      <div class="emoji">🧪</div>
+      <h3>86 Tests</h3>
+      <p>Foundry unit + fuzz tests</p>
+    </div>
+    <div class="tool">
+      <div class="emoji">📄</div>
+      <h3>Docs</h3>
+      <p>Architecture + 28-week roadmap</p>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section id="flow" class="container">
+  <h2>How It Works</h2>
+  <p class="subtitle">A complete agent-to-service transaction in 8 steps.</p>
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-num">1</div>
+      <div class="flow-text"><strong>Agent checks reputation</strong><span>Queries Layer 1: "Is this provider trustworthy?" → Score: 850/1000 ✓</span></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">2</div>
+      <div class="flow-text"><strong>Wallet policy check</strong><span>Layer 2 verifies: provider whitelisted, amount ≤ spend limit, reputation ≥ minimum ✓</span></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">3</div>
+      <div class="flow-text"><strong>Open escrow</strong><span>Agent locks 0.05 ETH in Layer 4 with a 60-second deadline</span></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">4</div>
+      <div class="flow-text"><strong>Call the service</strong><span>Agent calls the provider's inference API off-chain, includes escrow ID</span></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">5</div>
+      <div class="flow-text"><strong>Provider delivers</strong><span>Provider runs inference, returns result + result hash, calls deliverService on-chain</span></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">6</div>
+      <div class="flow-text"><strong>Agent confirms</strong><span>Agent verifies result, calls confirmDelivery — funds released to provider</span></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">7</div>
+      <div class="flow-text"><strong>Reputation updated</strong><span>Layer 1 records successful transaction for both parties — scores improve</span></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">8</div>
+      <div class="flow-text"><strong>Protocol fee collected</strong><span>0.5% of transaction value goes to the protocol treasury</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Code Example -->
+<section class="container">
+  <h2>Quick Start</h2>
+  <p class="subtitle">Check a provider's reputation in 3 lines of Python.</p>
+  <div class="code-block">
+<span class="comment"># Install</span>
+pip install agenttrust
+
+<span class="comment"># Query reputation (no wallet needed)</span>
+<span class="keyword">from</span> agenttrust <span class="keyword">import</span> AgentTrust
+client = AgentTrust.<span class="func">read</span>(rpc_url=<span class="string">"https://sepolia.base.org"</span>, chain_id=<span class="string">84532</span>)
+score, pct = client.reputation.<span class="func">get_score</span>(<span class="string">"0xPROVIDER_ADDRESS"</span>)
+<span class="func">print</span>(<span class="string">f"Score: {score}/1000 ({pct}%)"</span>)
+
+<span class="comment"># Or with TypeScript</span>
+<span class="keyword">import</span> { AgentTrust } <span class="keyword">from</span> <span class="string">"@agenttrust/sdk"</span>
+<span class="keyword">const</span> client = AgentTrust.<span class="func">read</span>({ chainId: <span class="string">84532</span>, rpcUrl: <span class="string">"https://sepolia.base.org"</span> })
+<span class="keyword">const</span> { score } = <span class="keyword">await</span> client.reputation.<span class="func">getScore</span>(<span class="string">"0x..."</span>)
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <p>AgentTrust Protocol — MIT License · Built by <a href="https://github.com/jeffreydlegacy">Jeffrey D Legacy Sr</a></p>
+    <p style="margin-top: 8px;"><a href="https://github.com/jeffreydlegacy/agenttrust-protocol">GitHub</a> · Base L2 · Solidity 0.8.x · Foundry</p>
+  </div>
+</footer>
+
+</body>
+</html>
