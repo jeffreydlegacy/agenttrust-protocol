@@ -22,7 +22,7 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { createPublicClient, createWalletClient, http, parseEther, keccak256, toBytes } from "viem";
+import { createPublicClient, createWalletClient, http, parseEther, keccak256, toBytes, getAddress } from "viem";
 import { baseSepolia, base } from "viem/chains";
 import { privateKeyToAccount } from "viem/accounts";
 import registryAbi from "./abis/ReputationRegistry.json" with { type: "json" };
@@ -337,10 +337,8 @@ async function handleToolCall(name: string, args: any): Promise<{ content: any[]
       // ===== Reputation Reads =====
       case "get_reputation": {
         const result = await publicClient.readContract({
-          address: REGISTRY_ADDR,
-          abi: registryAbi as any,
-          functionName: "getScore",
-          args: [args.address],
+          address: REGISTRY_ADDR, abi: registryAbi as any, functionName: "getScore",
+          args: [getAddress(args.address)],
         }) as any;
         const [score, normalized] = Array.isArray(result) ? result : [result.score, result.normalized];
         return text(`Reputation for ${args.address}:\n  Score: ${score} / 1000\n  Normalized: ${normalized}%`);
@@ -351,7 +349,7 @@ async function handleToolCall(name: string, args: any): Promise<{ content: any[]
           address: REGISTRY_ADDR,
           abi: registryAbi as any,
           functionName: "getEntity",
-          args: [args.address],
+          args: [getAddress(args.address)],
         }) as any;
         const e = Array.isArray(result) ? {
           type: Number(result[0]),
@@ -379,7 +377,7 @@ async function handleToolCall(name: string, args: any): Promise<{ content: any[]
           address: REGISTRY_ADDR,
           abi: registryAbi as any,
           functionName: "isRegistered",
-          args: [args.address],
+          args: [getAddress(args.address)],
         });
         return text(`Registered: ${Boolean(result)}`);
       }
@@ -389,7 +387,7 @@ async function handleToolCall(name: string, args: any): Promise<{ content: any[]
           address: REGISTRY_ADDR,
           abi: registryAbi as any,
           functionName: "isReputable",
-          args: [args.address, BigInt(args.min_score)],
+          args: [getAddress(args.address), BigInt(args.min_score)],
         });
         return text(`Reputable (>= ${args.min_score}): ${Boolean(result)}`);
       }
@@ -399,7 +397,7 @@ async function handleToolCall(name: string, args: any): Promise<{ content: any[]
           address: REGISTRY_ADDR,
           abi: registryAbi as any,
           functionName: "getEndorsementCount",
-          args: [args.address],
+          args: [getAddress(args.address)],
         });
         return text(`Endorsement count: ${result}`);
       }
