@@ -66,8 +66,8 @@
 
     /* Layers */
     .layers { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .layer { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; transition: border-color 0.2s; }
-    .layer:hover { border-color: var(--accent); }
+    .layer { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; transition: border-color 0.2s, transform 0.15s; cursor: pointer; text-decoration: none; color: var(--text); display: block; }
+    .layer:hover { border-color: var(--accent); transform: translateY(-2px); }
     .layer-icon { font-size: 1.5rem; margin-bottom: 12px; }
     .layer h3 { font-size: 1.2rem; margin-bottom: 8px; }
     .layer p { color: var(--muted); font-size: 0.95rem; }
@@ -75,8 +75,8 @@
 
     /* Tools */
     .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .tool { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; text-align: center; transition: transform 0.15s; }
-    .tool:hover { transform: translateY(-3px); }
+    .tool { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; text-align: center; transition: transform 0.15s, border-color 0.2s; cursor: pointer; text-decoration: none; color: var(--text); display: block; }
+    .tool:hover { transform: translateY(-3px); border-color: var(--accent); }
     .tool .emoji { font-size: 2rem; }
     .tool h3 { font-size: 1rem; margin: 12px 0 4px; }
     .tool p { color: var(--muted); font-size: 0.85rem; }
@@ -145,30 +145,30 @@
   <h2>Four-Layer Architecture</h2>
   <p class="subtitle">Each layer works standalone but composes with the others.</p>
   <div class="layers">
-    <div class="layer">
+    <a class="layer" href="https://github.com/jeffreydlegacy/agenttrust-protocol/blob/main/src/ReputationRegistry.sol">
       <div class="layer-icon">🛡️</div>
       <h3>Layer 1 — Reputation Registry</h3>
       <p>On-chain reputation scores for agents, operators, and services. Stake-weighted with endorsements, transaction history, longevity, and slashing.</p>
       <div class="tech">ReputationRegistry.sol · 27 tests</div>
-    </div>
-    <div class="layer">
+    </a>
+    <a class="layer" href="https://github.com/jeffreydlegacy/agenttrust-protocol/blob/main/src/AgentWallet.sol">
       <div class="layer-icon">🔐</div>
       <h3>Layer 2 — Agent Wallet</h3>
       <p>Policy-governed smart contract wallet. Spend limits, service whitelists, reputation gating, and emergency freeze — all operator-controlled.</p>
       <div class="tech">AgentWallet.sol · 16 tests</div>
-    </div>
-    <div class="layer">
+    </a>
+    <a class="layer" href="https://github.com/jeffreydlegacy/agenttrust-protocol/blob/main/src/PaymentChannel.sol">
       <div class="layer-icon">⚡</div>
       <h3>Layer 3 — Payment Channels</h3>
       <p>Streaming micropayments for per-request transactions. Off-chain signed state with on-chain settlement. Challenge period prevents fraud.</p>
       <div class="tech">PaymentChannel.sol · 27 tests · 0.1% fee</div>
-    </div>
-    <div class="layer">
+    </a>
+    <a class="layer" href="https://github.com/jeffreydlegacy/agenttrust-protocol/blob/main/src/EscrowSettlement.sol">
       <div class="layer-icon">📋</div>
       <h3>Layer 4 — Escrow Settlement</h3>
       <p>One-shot escrow for agent-to-service transactions. Open → deliver → confirm. Auto-claim, refunds, and dispute resolution built in.</p>
       <div class="tech">EscrowSettlement.sol · 16 tests · 0.5% fee</div>
-    </div>
+    </a>
   </div>
 </section>
 
@@ -177,51 +177,51 @@
   <h2>Built for Developers</h2>
   <p class="subtitle">Everything you need to integrate AgentTrust into your agent stack.</p>
   <div class="tools">
-    <div class="tool">
+    <a class="tool" href="https://github.com/jeffreydlegacy/agenttrust-protocol/tree/main/sdk">
       <div class="emoji">📘</div>
       <h3>TypeScript SDK</h3>
       <p>viem-based, full type safety</p>
-    </div>
-    <div class="tool">
+    </a>
+    <a class="tool" href="https://github.com/jeffreydlegacy/agenttrust-protocol/tree/main/python-sdk">
       <div class="emoji">🐍</div>
       <h3>Python SDK</h3>
       <p>web3.py, for LangChain/CrewAI</p>
-    </div>
-    <div class="tool">
+    </a>
+    <a class="tool" href="https://github.com/jeffreydlegacy/agenttrust-protocol/tree/main/mcp-server">
       <div class="emoji">🔌</div>
       <h3>MCP Server</h3>
       <p>24 tools for Claude & Cursor</p>
-    </div>
-    <div class="tool">
+    </a>
+    <a class="tool" href="https://github.com/jeffreydlegacy/agenttrust-protocol/tree/main/cli">
       <div class="emoji">💻</div>
       <h3>CLI</h3>
       <p>23 commands, zero dependencies</p>
-    </div>
-    <div class="tool">
+    </a>
+    <a class="tool" href="https://github.com/jeffreydlegacy/agenttrust-protocol/tree/main/api">
       <div class="emoji">🌐</div>
       <h3>REST API</h3>
       <p>16 read-only endpoints</p>
-    </div>
-    <div class="tool">
+    </a>
+    <a class="tool" href="https://github.com/jeffreydlegacy/agenttrust-protocol/tree/main/explorer">
       <div class="emoji">🔍</div>
       <h3>Explorer</h3>
       <p>Search any address, see scores</p>
-    </div>
-    <div class="tool">
+    </a>
+    <a class="tool" href="https://github.com/jeffreydlegacy/agenttrust-protocol/tree/main/subgraph">
       <div class="emoji">📊</div>
       <h3>Subgraph</h3>
       <p>The Graph indexing, 23 events</p>
-    </div>
-    <div class="tool">
+    </a>
+    <a class="tool" href="https://github.com/jeffreydlegacy/agenttrust-protocol/tree/main/test">
       <div class="emoji">🧪</div>
       <h3>86 Tests</h3>
       <p>Foundry unit + fuzz tests</p>
-    </div>
-    <div class="tool">
+    </a>
+    <a class="tool" href="https://github.com/jeffreydlegacy/agenttrust-protocol/tree/main/docs">
       <div class="emoji">📄</div>
       <h3>Docs</h3>
       <p>Architecture + 28-week roadmap</p>
-    </div>
+    </a>
   </div>
 </section>
 
