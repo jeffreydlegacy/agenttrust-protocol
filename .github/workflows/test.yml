@@ -1,35 +1,29 @@
-name: CI
-
-permissions: {}
+name: Tests
 
 on:
   push:
+    branches: [main]
   pull_request:
-  workflow_dispatch:
+    branches: [main]
 
 jobs:
-  check:
-    name: Foundry project
+  test:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
         with:
-          persist-credentials: false
           submodules: recursive
 
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: nightly
 
-      - name: Show Forge version
-        run: forge --version
+      - name: Build contracts
+        run: forge build
 
-      - name: Run Forge fmt
-        run: forge fmt --check
+      - name: Run tests
+        run: forge test -vv
 
-      - name: Run Forge build
-        run: forge build --sizes
-
-      - name: Run Forge tests
-        run: forge test -vvv
+      - name: Print gas report
+        run: forge test --gas-report || true

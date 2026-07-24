@@ -209,9 +209,12 @@ async function main() {
   // Check escrow state
   const escrow = await read("getEscrow", ESCROW, escrowAbi, [escrowId]);
   const states = ["NONE", "OPEN", "DELIVERED", "COMPLETED", "REFUNDED", "DISPUTED", "RESOLVED"];
-  console.log(`   Escrow state: ${states[Number(escrow[0])]}`);
-  console.log(`   Provider received: ${Number(escrow[4]) / 1e18 - Number(escrow[5]) / 1e18} ETH`);
-  console.log(`   Protocol fee: ${Number(escrow[5]) / 1e18} ETH`);
+  const escrowState = Array.isArray(escrow) ? Number(escrow[0]) : Number(escrow.state);
+  const escrowAmount = Array.isArray(escrow) ? escrow[4] : escrow.amount;
+  const escrowFee = Array.isArray(escrow) ? escrow[5] : escrow.protocolFee;
+  console.log(`   Escrow state: ${states[escrowState]}`);
+  console.log(`   Provider received: ${Number(escrowAmount - escrowFee) / 1e18} ETH`);
+  console.log(`   Protocol fee: ${Number(escrowFee) / 1e18} ETH`);
 
   // ===== Phase 4: Stats =====
   console.log("\n━━━ Phase 4: Protocol Stats ━━━");
